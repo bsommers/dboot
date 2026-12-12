@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RepoCoordinate",
+  "type": "object",
+  "required": ["name", "owner", "remote", "local_relpath", "category"],
+  "properties": {
+    "name": { "type": "string" },
+    "owner": { "type": "string" },
+    "remote": { "type": "string" },
+    "local_relpath": { "type": "string", "description": "Path relative to $HOME/src or ~/" },
+    "local_present": { "type": "boolean" },
+    "category": { "type": "string" },
+    "lifecycle_phases": { "type": "array", "items": { "type": "string" } },
+    "capabilities": { "type": "array", "items": { "type": "string" } },
+    "summary": { "type": "string" },
+    "entrypoints": { "type": "array", "items": { "type": "string" } },
+    "mcp": { "type": "string" },
+    "http": { "type": "string" },
+    "tags": { "type": "array", "items": { "type": "string" } }
+  }
+}

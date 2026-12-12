@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+resolve_root() {
+  local src="${BASH_SOURCE[0]}" dir
+  while [ -L "$src" ]; do
+    dir="$(cd -P "$(dirname "$src")" && pwd)"
+    src="$(readlink "$src")"
+    [[ "$src" != /* ]] && src="$dir/$src"
+  done
+  cd -P "$(dirname "$src")/.." && pwd
+}
+
+DBOOT_ROOT="$(resolve_root)"
+MANIFEST_DIR="${DBOOT_MANIFEST_DIR:-$DBOOT_ROOT/manifests}"
+SRC_ROOT="${DBOOT_SRC_ROOT:-$HOME/src}"
+
+usage() {
+  cat <<'EOF'
+dboot — Dark OS host bootstrap & capability wrapper
+
+Usage:
+  dboot init --role <role> [--dry-run]
+  dboot doctor [--json]
+  dboot probe [args...]
+  dboot where <name>
+  dboot --help
+EOF
+}
+
+require_python() {
+  command -v python3 >/dev/null 2>&1 || { echo "dboot: python3 required" >&2; exit 1; }
+}
+
+cmd_init() {
+  local role="" dry_run=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --role) role="${2:-}"; shift 2 ;;
+      --role=*) role="${1#--role=}"; shift ;;
+      --dry-run) dry_run=1; shift ;;
+      -h|--help) usage; exit 0 ;;
+      *) echo "dboot init: unknown arg: $1" >&2; exit 2 ;;
+    esac
+  done
+  [ -n "$role" ] || { echo "dboot init: --role <role> is required" >&2; exit 2; }
+  local manifest="$MANIFEST_DIR/$role.json"
+  [ -f "$manifest" ] || { echo "dboot init: manifest not found: $manifest" >&2; exit 1; }
+  require_python
+
+  echo "dboot init: role=$role src_root=$SRC_ROOT dry_run=$dry_run"
+  while IFS=$'\t' read -r name remote relpath install_cmd; do
+    local dest="$SRC_ROOT/$relpath" url="$remote"
+    case "$url" in
+      https://*|http://*|ssh://*|git@*) ;;
+      *) url="https://${url%.git}.git" ;;
+    esac
+    if [ -d "$dest/.git" ] || [ -d "$dest" ]; then
+      echo "repo $name: present ($dest)"
+    elif [ "$dry_run" -eq 1 ]; then
+      echo "[dry-run] git clone $url $dest"
+    else
+      mkdir -p "$(dirname "$dest")"
+      git clone "$url" "$dest"
+    fi
+    if [ -n "$install_cmd" ]; then
+      if [ "$dry_run" -eq 1 ]; then
+        echo "[dry-run] (cd $dest && $install_cmd)"
+      else
+        (cd "$dest" && bash -c "$install_cmd")
+      fi
+    fi
+  done < <(python3 -c '
+import json, sys
+m = json.load(open(sys.argv[1]))
+for r in m.get("required_repos", []):
+    print("\t".join([r["name"], r["remote"], r["default_relpath"], r.get("install_cmd", "")]))
+' "$manifest")
+
+  local missing=0 bin
+  while IFS= read -r bin; do
+    [ -n "$bin" ] || continue
+    if command -v "$bin" >/dev/null 2>&1; then
+      echo "bin $bin: ok ($(command -v "$bin"))"
+    elif [ "$dry_run" -eq 1 ]; then
+      echo "[dry-run] bin $bin: missing"
+    else
+      echo "bin $bin: missing" >&2
+      missing=1
+    fi
+  done < <(python3 -c '
+import json, sys
+for b in json.load(open(sys.argv[1])).get("binaries", []):
+    print(b)
+' "$manifest")
+  [ "$missing" -eq 0 ] || exit 1
+}
+
+cmd_doctor() {
+  local as_json=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --json) as_json=1; shift ;;
+      -h|--help) usage; exit 0 ;;
+      *) echo "dboot doctor: unknown arg: $1" >&2; exit 2 ;;
+    esac
+  done
+
+  local local_bin="$HOME/.local/bin" path_ok=false
+  case ":$PATH:" in *":$local_bin:"*) path_ok=true ;; esac
+
+  local probe_out="" probe_ok=false
+  if command -v build-tooling >/dev/null 2>&1; then
+    if probe_out="$(build-tooling probe 2>&1)"; then
+      probe_ok=true
+    fi
+  fi
+
+  if [ "$as_json" -eq 1 ]; then
+    require_python
+    DBOOT_PATH_OK="$path_ok" DBOOT_LOCAL_BIN="$local_bin" DBOOT_PROBE_OK="$probe_ok" DBOOT_PROBE_OUT="$probe_out" python3 -c '
+import json, os, shutil
+tools = {}
+for t in ["gh", "git", "python3", "build-tooling", "dfind", "dboot-catalog"]:
+    p = shutil.which(t)
+    tools[t] = {"ok": p is not None, "path": p}
+lines = [l for l in os.environ.get("DBOOT_PROBE_OUT", "").splitlines() if l.strip()]
+print(json.dumps({
+    "path_local_bin": {"ok": os.environ["DBOOT_PATH_OK"] == "true", "entry": os.environ["DBOOT_LOCAL_BIN"]},
+    "tools": tools,
+    "probe": {"ok": os.environ["DBOOT_PROBE_OK"] == "true", "summary": lines},
+}, indent=2))
+'
+    return 0
+  fi
+
+  if [ "$path_ok" = true ]; then
+    echo "PATH: ok ($local_bin in PATH)"
+  else
+    echo "PATH: warn ($local_bin not in PATH)"
+  fi
+  local t p
+  for t in gh git python3 build-tooling dfind dboot-catalog; do
+    if p="$(command -v "$t" 2>/dev/null)"; then
+      echo "tool $t: ok ($p)"
+    else
+      echo "tool $t: missing"
+    fi
+  done
+  if [ "$probe_ok" = true ]; then
+    echo "probe: ok"
+    printf '%s\n' "$probe_out" | grep -E '^(Host:|Toolchains|Containers|Virtual machines|Tooling checkouts|  \S)' | sed 's/^/  /' || true
+  else
+    echo "probe: unavailable (build-tooling missing or failed)"
+  fi
+}
+
+cmd_build_tooling() {
+  local sub="$1"; shift
+  command -v build-tooling >/dev/null 2>&1 || { echo "dboot: build-tooling not found in PATH" >&2; exit 1; }
+  exec build-tooling "$sub" "$@"
+}
+
+case "${1:-}" in
+  init) shift; cmd_init "$@" ;;
+  doctor) shift; cmd_doctor "$@" ;;
+  probe) shift; cmd_build_tooling probe "$@" ;;
+  where) shift; cmd_build_tooling where "$@" ;;
+  -h|--help|"") usage; exit 0 ;;
+  *) echo "dboot: unknown command: $1" >&2; usage >&2; exit 2 ;;
+esac

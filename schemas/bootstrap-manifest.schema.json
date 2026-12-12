@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BootstrapManifest",
+  "type": "object",
+  "required": ["role", "required_repos", "binaries"],
+  "properties": {
+    "role": { "type": "string" },
+    "description": { "type": "string" },
+    "required_repos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "remote", "default_relpath"],
+        "properties": {
+          "name": { "type": "string" },
+          "remote": { "type": "string" },
+          "default_relpath": { "type": "string" },
+          "install_cmd": { "type": "string" }
+        }
+      }
+    },
+    "binaries": { "type": "array", "items": { "type": "string" } },
+    "skills": { "type": "array", "items": { "type": "string" } },
+    "services": { "type": "array", "items": { "type": "string" } }
+  }
+}

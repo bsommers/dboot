@@ -1,0 +1,72 @@
+{
+  "role": "leader",
+  "description": "Swarm-of-swarms leader and control-plane host",
+  "required_repos": [
+    {
+      "name": "dboot",
+      "remote": "github.com/bsommers/dboot",
+      "default_relpath": "dboot",
+      "install_cmd": "./install.sh"
+    },
+    {
+      "name": "dfind",
+      "remote": "github.com/bsommers/dfind",
+      "default_relpath": "tools/dfind",
+      "install_cmd": "./install.sh"
+    },
+    {
+      "name": "build-tooling",
+      "remote": "github.com/bsommers/build-tooling",
+      "default_relpath": "tools/build-tooling",
+      "install_cmd": "./install.sh"
+    },
+    {
+      "name": "repo-index",
+      "remote": "github.com/bsommers/repo-index",
+      "default_relpath": "tools/repo-index"
+    },
+    {
+      "name": "coordinator",
+      "remote": "github.com/bsommers/coordinator",
+      "default_relpath": "tools/coordinator"
+    },
+    {
+      "name": "bilterm",
+      "remote": "github.com/bsommers/bilterm",
+      "default_relpath": "ai/bilterm"
+    },
+    {
+      "name": "cvm",
+      "remote": "github.com/bsommers/cvm",
+      "default_relpath": "ai/projects/cvm"
+    },
+    {
+      "name": "buildwatch",
+      "remote": "github.com/bsommers/buildwatch",
+      "default_relpath": "tools/buildwatch"
+    },
+    {
+      "name": "gantt-swarm-tracker",
+      "remote": "github.com/bsommers/gantt-swarm-tracker",
+      "default_relpath": "gantt-swarm-tracker"
+    }
+  ],
+  "binaries": [
+    "dboot",
+    "dfind",
+    "build-tooling",
+    "bilterm",
+    "cvm",
+    "buildwatch",
+    "coordinator"
+  ],
+  "skills": [
+    "locating-build-tooling"
+  ],
+  "services": [
+    "bilterm",
+    "cvm",
+    "buildwatch",
+    "gantt-swarm-tracker"
+  ]
+}

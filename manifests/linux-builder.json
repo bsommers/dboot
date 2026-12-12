@@ -1,0 +1,53 @@
+{
+  "role": "linux-builder",
+  "description": "Linux build host with KVM/Docker sandboxes, VMs, and self-hosted GHA runners",
+  "required_repos": [
+    {
+      "name": "dboot",
+      "remote": "github.com/bsommers/dboot",
+      "default_relpath": "dboot",
+      "install_cmd": "./install.sh"
+    },
+    {
+      "name": "dfind",
+      "remote": "github.com/bsommers/dfind",
+      "default_relpath": "tools/dfind",
+      "install_cmd": "./install.sh"
+    },
+    {
+      "name": "build-tooling",
+      "remote": "github.com/bsommers/build-tooling",
+      "default_relpath": "tools/build-tooling",
+      "install_cmd": "./install.sh"
+    },
+    {
+      "name": "cvm",
+      "remote": "github.com/bsommers/cvm",
+      "default_relpath": "ai/projects/cvm"
+    },
+    {
+      "name": "win-devvm",
+      "remote": "github.com/bsommers/win-devvm",
+      "default_relpath": "infra/win-devvm"
+    },
+    {
+      "name": "gha-vm-runners",
+      "remote": "github.com/bsommers/gha-vm-runners",
+      "default_relpath": "gha-vm-runners"
+    }
+  ],
+  "binaries": [
+    "dboot",
+    "dfind",
+    "build-tooling",
+    "cvm",
+    "git",
+    "python3"
+  ],
+  "skills": [
+    "locating-build-tooling"
+  ],
+  "services": [
+    "cvm"
+  ]
+}

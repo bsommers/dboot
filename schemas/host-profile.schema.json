@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HostProfile",
+  "type": "object",
+  "required": ["host", "os", "arch", "role"],
+  "properties": {
+    "host": { "type": "string" },
+    "os": { "type": "string" },
+    "arch": { "type": "string" },
+    "role": { "type": "string", "enum": ["leader", "linux-builder", "mac-builder", "minimal-agent"] },
+    "toolchains": { "type": "object" },
+    "hypervisors": { "type": "array", "items": { "type": "string" } },
+    "vms": { "type": "array", "items": { "type": "string" } },
+    "endpoints": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    }
+  }
+}

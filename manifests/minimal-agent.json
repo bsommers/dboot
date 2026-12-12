@@ -1,0 +1,41 @@
+{
+  "role": "minimal-agent",
+  "description": "Lightweight sandbox or container worker with discovery and skills",
+  "required_repos": [
+    {
+      "name": "dboot",
+      "remote": "github.com/bsommers/dboot",
+      "default_relpath": "dboot",
+      "install_cmd": "./install.sh"
+    },
+    {
+      "name": "dfind",
+      "remote": "github.com/bsommers/dfind",
+      "default_relpath": "tools/dfind",
+      "install_cmd": "./install.sh"
+    },
+    {
+      "name": "build-tooling",
+      "remote": "github.com/bsommers/build-tooling",
+      "default_relpath": "tools/build-tooling",
+      "install_cmd": "./install.sh"
+    },
+    {
+      "name": "swe-skills-2",
+      "remote": "github.com/bsommers/swe-skills-2",
+      "default_relpath": "swe-skills-2"
+    }
+  ],
+  "binaries": [
+    "dboot",
+    "dfind",
+    "build-tooling",
+    "git",
+    "python3",
+    "gh"
+  ],
+  "skills": [
+    "locating-build-tooling"
+  ],
+  "services": []
+}
