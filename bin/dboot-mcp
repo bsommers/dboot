@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""dboot-mcp — stdio (default) and loopback Streamable HTTP MCP server."""
+
+from __future__ import annotations
+
+import argparse
+import pathlib
+import sys
+
+
+def _resolve_root() -> pathlib.Path:
+    return pathlib.Path(__file__).resolve().parents[1]
+
+
+sys.path.insert(0, str(_resolve_root() / "src"))
+
+from dboot_hub.httpd import DEFAULT_BIND, main as httpd_main  # noqa: E402
+from dboot_hub.mcp_server import run_stdio  # noqa: E402
+from dboot_hub.mesh import load_mesh_config  # noqa: E402
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="dboot-mcp", description="dboot Model Context Protocol server")
+    parser.add_argument("--stdio", action="store_true", help="Run JSON-RPC 2.0 over stdin/stdout (default)")
+    parser.add_argument("--http", nargs="?", const=DEFAULT_BIND, metavar="HOST:PORT", help="Run loopback Streamable HTTP + REST")
+    parser.add_argument("--emit-mesh-config", action="store_true", help="Print resolved mcp-mesh.json to stdout")
+    args = parser.parse_args()
+
+    if args.emit_mesh_config:
+        import json
+        print(json.dumps(load_mesh_config(expand_home=True), indent=2))
+        return 0
+    if args.http:
+        return httpd_main(["--bind", args.http])
+    return run_stdio()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

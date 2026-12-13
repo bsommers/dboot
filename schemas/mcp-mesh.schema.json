@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DbootMcpMesh",
+  "type": "object",
+  "required": ["schema_version", "mcp_servers", "http_services"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "mcp_servers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["transport"],
+        "properties": {
+          "transport": { "type": "string", "enum": ["stdio", "http"] },
+          "command": { "type": "string" },
+          "args": { "type": "array", "items": { "type": "string" } },
+          "url": { "type": "string" },
+          "env": { "type": "object", "additionalProperties": { "type": "string" } },
+          "repo": { "type": "string" },
+          "role": { "type": "string" }
+        }
+      }
+    },
+    "http_services": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["bind", "health_path", "command"],
+        "properties": {
+          "bind": { "type": "string" },
+          "health_path": { "type": "string" },
+          "command": { "type": "array", "items": { "type": "string" } },
+          "auth": { "type": "string", "enum": ["none", "bearer", "csrf"] },
+          "repo": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "forge_generator": {
+      "type": "object",
+      "properties": {
+        "repo": { "type": "string" },
+        "command": { "type": "string" }
+      }
+    }
+  }
+}

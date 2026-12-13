@@ -29,7 +29,7 @@ PY
 # 2. Check line budget (<200 lines) and no hardcoded user paths
 lines="$(wc -l < "$DBOOT")"
 [ "$lines" -lt 200 ] || fail "bin/dboot has $lines lines (must be <200)"
-! grep -rnE '/home/[a-zA-Z0-9_.-]+' "$REPO/bin" "$REPO/manifests" "$REPO/install.sh" "$REPO/tests" >/dev/null 2>&1 \
+! grep -rnE --exclude-dir=__pycache__ '/home/[a-zA-Z0-9_.-]+' "$REPO/bin" "$REPO/manifests" "$REPO/install.sh" "$REPO/tests" "$REPO/src" "$REPO/templates" "$REPO/playbooks" "$REPO/docs" "$REPO/schemas" >/dev/null 2>&1 \
   || fail "hardcoded /home/<user> path found"
 
 # 3. Test dboot init --dry-run on all 4 roles against an empty temp SRC_ROOT

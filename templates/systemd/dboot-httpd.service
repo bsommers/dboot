@@ -1,0 +1,12 @@
+[Unit]
+Description=dboot loopback HTTP & Streamable MCP hub
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/dboot-httpd --bind 127.0.0.1:8795
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

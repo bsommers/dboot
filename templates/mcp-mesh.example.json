@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "mcp_servers": {
+    "dboot": {
+      "transport": "stdio",
+      "command": "dboot-mcp",
+      "args": ["--stdio"],
+      "repo": "~/src/dboot",
+      "role": "Catalog search, dfind, host probe, and bootstrap planning"
+    },
+    "dboot-http": {
+      "transport": "http",
+      "url": "http://127.0.0.1:8795/mcp",
+      "repo": "~/src/dboot",
+      "role": "Streamable HTTP MCP + REST hub"
+    },
+    "bilterm": {
+      "transport": "stdio",
+      "command": "bilterm",
+      "args": ["--mcp"],
+      "repo": "~/src/ai/bilterm",
+      "role": "Terminal multiplexer, playbooks, :groupview, and agent mail MCP (35 tools)"
+    },
+    "cvm": {
+      "transport": "stdio",
+      "command": "cvm",
+      "args": ["serve-mcp"],
+      "repo": "~/src/ai/projects/cvm",
+      "role": "Sandbox lifecycle MCP (cvm_run_task, cvm_create_sandbox, cvm_exec, cvm_list_sandboxes, cvm_destroy_sandbox)"
+    }
+  },
+  "http_services": {
+    "dboot-httpd": {
+      "bind": "127.0.0.1:8795",
+      "health_path": "/health",
+      "command": ["dboot-httpd", "--bind", "127.0.0.1:8795"],
+      "auth": "none",
+      "repo": "~/src/dboot",
+      "notes": "Loopback REST + Streamable HTTP MCP hub"
+    },
+    "bilterm": {
+      "bind": "127.0.0.1:8088",
+      "health_path": "/health",
+      "command": ["bilterm", "--daemon", "--name", "main", "--host-ptys", "--http", "127.0.0.1:8088"],
+      "auth": "bearer",
+      "repo": "~/src/ai/bilterm",
+      "notes": "Bearer token written to $XDG_RUNTIME_DIR/bilterm/bilterm-http.token"
+    },
+    "cvm-daemon": {
+      "bind": "127.0.0.1:9800",
+      "health_path": "/api/v1/health",
+      "command": ["cvm", "daemon", "start", "--host", "127.0.0.1", "--port", "9800"],
+      "auth": "bearer",
+      "repo": "~/src/ai/projects/cvm",
+      "notes": "Bearer token stored in ~/.config/cvm/daemon_token"
+    },
+    "buildwatch": {
+      "bind": "127.0.0.1:8792",
+      "health_path": "/api/status",
+      "command": ["buildwatch", "serve", "--bind", "127.0.0.1:8792"],
+      "auth": "csrf",
+      "repo": "~/src/tools/buildwatch",
+      "notes": "SSH fleet monitor + flock verify dispatch over ~/.config/buildwatch/hosts.toml"
+    },
+    "gantt-swarm-tracker": {
+      "bind": "127.0.0.1:4780",
+      "health_path": "/healthz",
+      "command": ["node", "~/src/gantt-swarm-tracker/bin/serve.mjs", "--host", "127.0.0.1", "--port", "4780"],
+      "auth": "none",
+      "repo": "~/src/gantt-swarm-tracker",
+      "notes": "Live SSE Gantt + token/cost telemetry dashboard"
+    }
+  },
+  "forge_generator": {
+    "repo": "~/src/tools/forge",
+    "command": ".venv/bin/python -m forge.orchestrator --spec <openapi.yaml> --name <kebab-name> --output-dir <dir>"
+  }
+}

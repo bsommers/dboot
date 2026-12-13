@@ -24,6 +24,9 @@ Usage:
   dboot doctor [--json]
   dboot probe [args...]
   dboot where <name>
+  dboot serve [--bind 127.0.0.1:8795]
+  dboot mesh <init|status|render-services> [args...]
+  dboot capabilities
   dboot --help
 EOF
 }
@@ -166,6 +169,9 @@ case "${1:-}" in
   doctor) shift; cmd_doctor "$@" ;;
   probe) shift; cmd_build_tooling probe "$@" ;;
   where) shift; cmd_build_tooling where "$@" ;;
+  serve) shift; exec "$DBOOT_ROOT/bin/dboot-httpd" "$@" ;;
+  mesh) shift; require_python; PYTHONPATH="$DBOOT_ROOT/src" exec python3 -m dboot_hub.mesh "$@" ;;
+  capabilities) cat "$DBOOT_ROOT/docs/capabilities.json" ;;
   -h|--help|"") usage; exit 0 ;;
   *) echo "dboot: unknown command: $1" >&2; usage >&2; exit 2 ;;
 esac

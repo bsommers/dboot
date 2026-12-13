@@ -1,0 +1,12 @@
+[Unit]
+Description=cvm daemon loopback sandbox control plane
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/cvm daemon start --host 127.0.0.1 --port 9800
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

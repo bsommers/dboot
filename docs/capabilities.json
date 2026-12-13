@@ -1,0 +1,207 @@
+{
+  "$schema": "https://darkos.org/schemas/darkos-capability-v2.json",
+  "capabilities": [
+    {
+      "category": "Fleet Orchestration & Seeding",
+      "dependencies": [],
+      "description": "Indexes local ~/src checkouts, swe-skills-2 seed registry, and multi-org GitHub repos into ~/.local/share/dboot/catalog.json.",
+      "entrypoints": {
+        "cli": "dboot-catalog update [--gh] [--json]",
+        "python": "repo_index.dboot_catalog"
+      },
+      "id": "CAP-DBOOT-CATALOG",
+      "name": "Unified Multi-Org Repository Catalog",
+      "status": "OPERATIONAL",
+      "tags": [
+        "catalog",
+        "registry",
+        "repo-index",
+        "dboot"
+      ],
+      "verification": {
+        "test_command": "bash ~/src/tools/repo-index/scripts/verify.sh"
+      }
+    },
+    {
+      "category": "Introspection & Metrics",
+      "dependencies": [
+        "CAP-DBOOT-CATALOG"
+      ],
+      "description": "Resolves capability and repo queries deterministically over catalog.json in <100ms with switchable claude/agy/cursor fallback.",
+      "entrypoints": {
+        "cli": "dfind <query> [--json] [--agentic] [--provider auto|claude|agy|cursor]",
+        "python": "dfind.cli"
+      },
+      "id": "CAP-DBOOT-DFIND",
+      "name": "Deterministic-First Agentic Repository Finder",
+      "status": "OPERATIONAL",
+      "tags": [
+        "dfind",
+        "discovery",
+        "search",
+        "agentic"
+      ],
+      "verification": {
+        "test_command": "python3 -m unittest discover -s ~/src/tools/dfind/tests"
+      }
+    },
+    {
+      "category": "Fleet Orchestration & Seeding",
+      "dependencies": [],
+      "description": "Bootstraps leader, linux-builder, mac-builder, and minimal-agent nodes from declarative role manifests.",
+      "entrypoints": {
+        "cli": "dboot init --role <leader|linux-builder|mac-builder|minimal-agent> [--dry-run]"
+      },
+      "id": "CAP-DBOOT-INIT",
+      "name": "Role-Based Idempotent Host Bootstrapper",
+      "status": "OPERATIONAL",
+      "tags": [
+        "bootstrap",
+        "roles",
+        "init",
+        "dboot"
+      ],
+      "verification": {
+        "test_command": "bash tests/test_dboot.sh"
+      }
+    },
+    {
+      "category": "Quality Gates & Verification",
+      "dependencies": [],
+      "description": "Audits PATH, core CLIs, and wraps build-tooling probe into structured HostProfile JSON.",
+      "entrypoints": {
+        "cli": "dboot doctor [--json]",
+        "python": "dboot_hub.probe.run_host_probe"
+      },
+      "id": "CAP-DBOOT-DOCTOR",
+      "name": "Host Capability & Tooling Probe",
+      "status": "OPERATIONAL",
+      "tags": [
+        "doctor",
+        "probe",
+        "host-profile"
+      ],
+      "verification": {
+        "test_command": "bash tests/test_dboot.sh"
+      }
+    },
+    {
+      "category": "Autonomous Swarms & Execution",
+      "dependencies": [
+        "CAP-DBOOT-CATALOG",
+        "CAP-DBOOT-DFIND",
+        "CAP-DBOOT-DOCTOR"
+      ],
+      "description": "Exposes catalog_search, catalog_where, dfind, host_probe, bootstrap_status, and bootstrap_plan over stdio and loopback Streamable HTTP.",
+      "entrypoints": {
+        "cli": "dboot-mcp [--stdio | --http 127.0.0.1:8795]",
+        "python": "dboot_hub.mcp_server.handle_jsonrpc"
+      },
+      "id": "CAP-DBOOT-MCP",
+      "name": "Composable dboot MCP Hub Server",
+      "status": "OPERATIONAL",
+      "tags": [
+        "mcp",
+        "json-rpc",
+        "hub",
+        "composable"
+      ],
+      "verification": {
+        "test_command": "python3 -m unittest discover -s tests"
+      }
+    },
+    {
+      "category": "Autonomous Swarms & Execution",
+      "dependencies": [
+        "CAP-DBOOT-MCP"
+      ],
+      "description": "Loopback-only HTTP REST + Streamable /mcp hub composing bilterm, cvm, buildwatch, and gantt-swarm-tracker.",
+      "entrypoints": {
+        "cli": "dboot-httpd --bind 127.0.0.1:8795",
+        "python": "dboot_hub.httpd.create_server"
+      },
+      "id": "CAP-DBOOT-HTTPD",
+      "name": "Loopback REST & MCP Mesh Control Server",
+      "status": "OPERATIONAL",
+      "tags": [
+        "http",
+        "loopback",
+        "mesh",
+        "systemd",
+        "launchd"
+      ],
+      "verification": {
+        "test_command": "python3 -m unittest discover -s tests"
+      }
+    },
+    {
+      "category": "Autonomous Swarms & Execution",
+      "dependencies": [
+        "CAP-DBOOT-MCP",
+        "CAP-DBOOT-HTTPD"
+      ],
+      "description": "Declarative bilterm TOML playbooks and :swarm load DAG plans coordinating cvm meshes, buildwatch fleets, and gantt-swarm-tracker telemetry.",
+      "entrypoints": {
+        "cli": "bilterm run ~/src/dboot/playbooks/leader-2tier-swarm.toml"
+      },
+      "id": "CAP-DBOOT-SWARM-PLAYBOOK",
+      "name": "Leader 2-Tier Swarm-of-Swarms Playbooks",
+      "status": "OPERATIONAL",
+      "tags": [
+        "bilterm",
+        "cvm",
+        "buildwatch",
+        "gantt-swarm-tracker",
+        "swarm"
+      ],
+      "verification": {
+        "test_command": "python3 -m unittest tests/test_phase4_5_gates.py"
+      }
+    }
+  ],
+  "last_reconciled": "2026-12-13T00:00:00Z",
+  "manifest_sha256": "2c90b485f2cb4e0677bc43ef425c9da89945b663c35418daeff5dec82e5a1c08",
+  "quick_answers": {
+    "can_find_repo_by_capability": {
+      "capability_id": "CAP-DBOOT-DFIND",
+      "command": "dfind \"<query>\" --json",
+      "details": "Deterministic search over ~/.local/share/dboot/catalog.json with optional claude/agy/cursor fallback.",
+      "supported": true
+    },
+    "can_launch_leader_swarm": {
+      "capability_id": "CAP-DBOOT-SWARM-PLAYBOOK",
+      "command": "bilterm run ~/src/dboot/playbooks/leader-2tier-swarm.toml",
+      "details": "Coordinates 2-tier bilterm leader + sub-swarms with cvm, buildwatch, and gantt-swarm-tracker.",
+      "supported": true
+    },
+    "can_probe_build_host": {
+      "capability_id": "CAP-DBOOT-DOCTOR",
+      "command": "dboot doctor --json",
+      "details": "Verifies local control-plane tools and captures build-tooling host capabilities.",
+      "supported": true
+    },
+    "can_serve_composable_mcp": {
+      "capability_id": "CAP-DBOOT-MCP",
+      "command": "dboot-mcp --stdio",
+      "details": "Exposes catalog, dfind, host_probe, and bootstrap MCP tools and composes bilterm + cvm via mcp-mesh.json.",
+      "supported": true
+    }
+  },
+  "repository": "bsommers/dboot",
+  "stratum": 40,
+  "summary": {
+    "beta": 0,
+    "categories": [
+      "Autonomous Swarms & Execution",
+      "Fleet Orchestration & Seeding",
+      "Introspection & Metrics",
+      "Quality Gates & Verification"
+    ],
+    "mechanism_verified": 0,
+    "operational": 7,
+    "planned": 0,
+    "total_capabilities": 7
+  },
+  "upstream_node": "bsommers/factory_instructions",
+  "version": "0.2.0"
+}

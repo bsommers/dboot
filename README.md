@@ -12,10 +12,13 @@ Single canonical entrypoint for humans and AI agents to locate tooling, bootstra
 | [planning/ARCHITECTURE.md](planning/ARCHITECTURE.md) | Composable architecture: Registry, Bootstrap, `dfind`, MCP/HTTP, Swarms |
 | [planning/REPO_COORDINATES.md](planning/REPO_COORDINATES.md) | Cross-org catalog (`bsommers`, `nonont1010`, `cobg`, `nonontic`, `spicyspacepotatoes`, `bilism1010`) |
 | [planning/REORG_MAINTENANCE_PLAN.md](planning/REORG_MAINTENANCE_PLAN.md) | Deferred `~/src` directory cleanup for maintenance window (do not move dirs while agent sessions are active) |
+| [playbooks/README.md](playbooks/README.md) | Leader 2-tier `bilterm` + `cvm` + `buildwatch` + `gantt-swarm-tracker` playbooks |
+| [docs/CAPABILITIES.md](docs/CAPABILITIES.md) | Dark OS v2 capability manifest ([docs/capabilities.json](docs/capabilities.json)) |
 
 ## Entrypoints (Human & Agent)
 
-1. **Locate tooling & host capabilities:** `build-tooling probe` / `build-tooling where <name>`
-2. **Query unified registry:** `swe-skills-2/scripts/tool-registry.py` & `tools/repo-index`
-3. **Planned CLI & Finder:** `dboot` (bootstrap) and `dfind` (deterministic registry + switchable `claude` / `agy` / `cursor-agent` subscription fallback)
-4. **Control Plane:** `bilterm` (`--mcp`, `--http`, `ctl`), `cvm` (`serve-mcp`, `mesh`), `buildwatch` (`serve`), `gantt-swarm-tracker`
+1. **Install CLI wrappers:** `./install.sh` (links `dboot`, `dboot-mcp`, `dboot-httpd` into `~/.local/bin`)
+2. **Bootstrap & verify host:** `dboot init --role leader|linux-builder|mac-builder|minimal-agent` and `dboot doctor [--json]`
+3. **Catalog & deterministic/agentic finder:** `dboot-catalog update [--gh]` and `dfind "<query>" [--json] [--agentic]`
+4. **Composable MCP & loopback HTTP hub:** `dboot-mcp [--stdio | --http 127.0.0.1:8795]`, `dboot-httpd`, `dboot mesh init|status|render-services`
+5. **Swarm-of-swarms control plane:** `bilterm run ~/src/dboot/playbooks/leader-2tier-swarm.toml`, `cvm serve-mcp`, `buildwatch serve`, `gantt-swarm-tracker`

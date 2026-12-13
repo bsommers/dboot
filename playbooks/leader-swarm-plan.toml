@@ -1,0 +1,39 @@
+[swarm]
+max_parallel = 4
+max_retries = 1
+
+[[node]]
+id = "leader-probe"
+agent = "claude"
+worktree = "~/src/dboot"
+prompt = "Run dboot doctor --json and dboot probe; record host capabilities."
+verify_cmd = "dboot doctor --json"
+depends_on = []
+max_retries = 1
+
+[[node]]
+id = "subswarm-cvm"
+agent = "claude"
+worktree = "~/src/ai/projects/cvm"
+prompt = "Verify cvm mesh status and run sandbox verification in isolated container."
+verify_cmd = "cvm mesh list"
+depends_on = ["leader-probe"]
+max_retries = 1
+
+[[node]]
+id = "subswarm-buildwatch"
+agent = "claude"
+worktree = "~/src/tools/buildwatch"
+prompt = "Check fleet host freshness and flock verify queue via buildwatch."
+verify_cmd = "buildwatch --help >/dev/null"
+depends_on = ["leader-probe"]
+max_retries = 1
+
+[[node]]
+id = "tracker-rollup"
+agent = "claude"
+worktree = "~/src/gantt-swarm-tracker"
+prompt = "Emit phase completion and token telemetry into .tracker/ and verify SSE stream."
+verify_cmd = "node ~/src/gantt-swarm-tracker/bin/track.mjs --help >/dev/null"
+depends_on = ["subswarm-cvm", "subswarm-buildwatch"]
+max_retries = 1

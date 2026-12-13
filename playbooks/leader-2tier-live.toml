@@ -1,0 +1,69 @@
+name = "dboot-leader-2tier-live"
+
+[[steps]]
+action = "colon"
+command = ":vsplit"
+
+[[steps]]
+action = "colon"
+command = ":focus 1"
+
+[[steps]]
+action = "colon"
+command = ":split"
+
+[[steps]]
+action = "colon"
+command = ":focus 2"
+
+[[steps]]
+action = "colon"
+command = ":split"
+
+[[steps]]
+action = "colon"
+command = ":agent enable on"
+
+[[steps]]
+action = "colon"
+command = ":agent name 1 leader"
+
+[[steps]]
+action = "colon"
+command = ":agent name 2 subswarm-cvm"
+
+[[steps]]
+action = "colon"
+command = ":agent name 3 subswarm-buildwatch"
+
+[[steps]]
+action = "colon"
+command = ":agent name 4 tracker-rollup"
+
+[[steps]]
+action = "colon"
+command = ":groupview open"
+
+[[steps]]
+action = "colon"
+command = ":groupview mode tree"
+
+[[steps]]
+action = "exec"
+pane_id = 1
+command = "dboot doctor --json"
+
+[[steps]]
+action = "exec"
+pane_id = 2
+command = "cvm mesh list"
+
+[[steps]]
+action = "exec"
+pane_id = 3
+command = "buildwatch status || dboot probe"
+
+[[steps]]
+action = "exec"
+pane_id = 4
+command = "node ~/src/gantt-swarm-tracker/bin/track.mjs --root . --init dboot-leader && node ~/src/gantt-swarm-tracker/bin/track.mjs --root . leader start 10 \"Tier-0 leader active\""

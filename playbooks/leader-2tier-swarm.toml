@@ -1,0 +1,101 @@
+name = "dboot-leader-2tier-swarm"
+
+[[steps]]
+action = "colon"
+command = ":vsplit"
+
+[[steps]]
+action = "colon"
+command = ":focus 1"
+
+[[steps]]
+action = "colon"
+command = ":split"
+
+[[steps]]
+action = "colon"
+command = ":focus 2"
+
+[[steps]]
+action = "colon"
+command = ":split"
+
+[[steps]]
+action = "colon"
+command = ":agent enable on"
+
+[[steps]]
+action = "colon"
+command = ":agent name 1 leader"
+
+[[steps]]
+action = "colon"
+command = ":agent name 2 subswarm-cvm"
+
+[[steps]]
+action = "colon"
+command = ":agent name 3 subswarm-buildwatch"
+
+[[steps]]
+action = "colon"
+command = ":agent name 4 tracker-rollup"
+
+[[steps]]
+action = "colon"
+command = ":groupview open"
+
+[[steps]]
+action = "colon"
+command = ":groupview mode tree"
+
+[[steps]]
+action = "colon"
+command = ":agent send subswarm-cvm run cvm mesh verification for linux/wasm targets"
+
+[[steps]]
+action = "colon"
+command = ":agent send subswarm-buildwatch run buildwatch fleet probe and flock verify gate"
+
+[[steps]]
+action = "colon"
+command = ":agent broadcast report status to .tracker/ via gantt-track"
+
+[[steps]]
+action = "feed_output"
+pane_id = 1
+data = "\u001b]133;C\u0007[TIER-0 leader]\r\ndboot+bilterm+cvm MCP ready\r\n\u001b]133;D;0\u0007"
+
+[[steps]]
+action = "feed_output"
+pane_id = 2
+data = "\u001b]133;C\u0007[TIER-1 subswarm-cvm]\r\ncvm mesh healthy\r\n\u001b]133;D;0\u0007"
+
+[[steps]]
+action = "feed_output"
+pane_id = 3
+data = "\u001b]133;C\u0007[TIER-1 subswarm-buildwatch]\r\nflock verify: PASS\r\n\u001b]133;D;0\u0007"
+
+[[steps]]
+action = "feed_output"
+pane_id = 4
+data = "\u001b]133;C\u0007[TIER-0 tracker-rollup]\r\ngantt-swarm-tracker :4780 ok\r\n\u001b]133;D;0\u0007"
+
+[[steps]]
+action = "assert_screen_contains"
+pane_id = 1
+expected = "TIER-0 leader"
+
+[[steps]]
+action = "assert_screen_contains"
+pane_id = 2
+expected = "subswarm-cvm"
+
+[[steps]]
+action = "assert_screen_contains"
+pane_id = 3
+expected = "flock verify: PASS"
+
+[[steps]]
+action = "assert_screen_contains"
+pane_id = 4
+expected = "gantt-swarm-tracker"

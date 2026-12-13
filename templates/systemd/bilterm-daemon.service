@@ -1,0 +1,12 @@
+[Unit]
+Description=bilterm leader daemon with loopback HTTP control plane
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/bilterm --daemon --name main --host-ptys --attach --http 127.0.0.1:8088
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
