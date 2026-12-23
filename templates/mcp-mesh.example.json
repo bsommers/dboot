@@ -27,6 +27,19 @@
       "args": ["serve-mcp"],
       "repo": "~/src/ai/projects/cvm",
       "role": "Sandbox lifecycle MCP (cvm_run_task, cvm_create_sandbox, cvm_exec, cvm_list_sandboxes, cvm_destroy_sandbox)"
+    },
+    "iwq": {
+      "transport": "stdio",
+      "command": "iwq-mcp",
+      "args": ["--stdio"],
+      "repo": "~/src/software_dev/idea_work_queue/iwq",
+      "role": "Idea Work Queue MCP (enqueue, list, show, claim, heartbeat, complete, fail, cancel, events)"
+    },
+    "iwq-http": {
+      "transport": "http",
+      "url": "http://127.0.0.1:8796/mcp",
+      "repo": "~/src/software_dev/idea_work_queue/iwq",
+      "role": "Loopback Streamable HTTP MCP + REST queue hub"
     }
   },
   "http_services": {
@@ -69,6 +82,14 @@
       "auth": "none",
       "repo": "~/src/gantt-swarm-tracker",
       "notes": "Live SSE Gantt + token/cost telemetry dashboard"
+    },
+    "iwq-httpd": {
+      "bind": "127.0.0.1:8796",
+      "health_path": "/health",
+      "command": ["iwq", "serve", "--bind", "127.0.0.1:8796"],
+      "auth": "none",
+      "repo": "~/src/software_dev/idea_work_queue/iwq",
+      "notes": "Loopback REST, SSE, Web UI, and Streamable HTTP MCP hub for Idea Work Queue"
     }
   },
   "forge_generator": {

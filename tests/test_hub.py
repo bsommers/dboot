@@ -140,9 +140,9 @@ class DbootHubTests(unittest.TestCase):
         tpl = load_mesh_template()
         for k in schema["required"]:
             self.assertIn(k, tpl)
-        for srv_name in ("dboot", "bilterm", "cvm"):
+        for srv_name in ("dboot", "bilterm", "cvm", "iwq", "iwq-http"):
             self.assertIn(srv_name, tpl["mcp_servers"])
-        for http_name in ("dboot-httpd", "bilterm", "cvm-daemon", "buildwatch", "gantt-swarm-tracker"):
+        for http_name in ("dboot-httpd", "bilterm", "cvm-daemon", "buildwatch", "gantt-swarm-tracker", "iwq-httpd"):
             self.assertIn(http_name, tpl["http_services"])
             self.assertTrue(tpl["http_services"][http_name]["bind"].startswith("127.0.0.1:"))
 
@@ -151,7 +151,7 @@ class DbootHubTests(unittest.TestCase):
             mesh_out = write_mesh_config(tmp_path / "mcp-mesh.json", expand_home=True)
             self.assertTrue(mesh_out.is_file())
             rendered = render_service_templates(tmp_path / "services", home_dir="/tmp/testhome")
-            self.assertGreaterEqual(len(rendered), 8)
+            self.assertGreaterEqual(len(rendered), 11)
             for p in rendered:
                 txt = p.read_text(encoding="utf-8")
                 self.assertNotIn("__HOME__", txt)

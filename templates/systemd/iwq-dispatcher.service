@@ -1,0 +1,12 @@
+[Unit]
+Description=IWQ dispatcher supervised worker daemon
+After=network.target iwq-httpd.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/iwq-dispatch daemon --iwq-url http://127.0.0.1:8796 --concurrency 2
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
